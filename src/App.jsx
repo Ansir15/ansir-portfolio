@@ -278,6 +278,24 @@ export default function Portfolio() {
 
   return (
     <div style={styles.root}>
+      <style>{`
+        @media (min-width: 900px) {
+          .skills-grid {
+            grid-template-columns: repeat(3, 1fr) !important;
+          }
+        }
+        @media (max-width: 899px) and (min-width: 600px) {
+          .skills-grid {
+            grid-template-columns: repeat(2, 1fr) !important;
+          }
+        }
+        @media (max-width: 599px) {
+          .skills-grid {
+            grid-template-columns: 1fr !important;
+          }
+        }
+      `}</style>
+
       {/* Glow Orb */}
       <div style={styles.glowOrb} />
 
@@ -367,7 +385,7 @@ export default function Portfolio() {
       <section id="skills" style={styles.section}>
         <div style={styles.sectionLabel}>02 — skills</div>
         <h2 style={styles.sectionTitle}>Tech Stack</h2>
-        <div style={styles.skillsGrid}>
+        <div className="skills-grid" style={styles.skillsGrid}>
           {SKILLS_DATA.map((g) => (
             <div key={g.category} style={styles.skillGroup}>
               <h4 style={styles.skillCat}>{g.category}</h4>
