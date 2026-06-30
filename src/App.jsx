@@ -2,14 +2,160 @@ import { useState, useEffect } from "react";
 
 const NAV_LINKS = ["About", "Skills", "Projects", "Contact"];
 
-const SKILLS = [
-  { cat: "Frontend", tags: ["React.js", "HTML5", "CSS3", "JavaScript", "Tailwind"] },
-  { cat: "Backend", tags: ["Node.js", "Express.js", "REST APIs", "Python"] },
-  { cat: "Languages", tags: ["JavaScript", "Java", "C++", "Python", "SQL"] },
-  { cat: "CS Fundamentals", tags: ["DSA", "OOP", "UML", "SDA", "DBMS"] },
-  { cat: "Tools", tags: ["Git", "GitHub", "VS Code", "Figma"] },
-  { cat: "AI / ML", tags: ["NLP", "LLM APIs", "Prompt Eng."] },
+const SKILLS_DATA = [
+  {
+    category: "Programming Languages",
+    items: [
+      { name: "JavaScript", level: 90 },
+      { name: "Java", level: 85 },
+      { name: "Python", level: 88 },
+      { name: "SQL", level: 82 },
+    ]
+  },
+  {
+    category: "Frameworks & Tools",
+    items: [
+      { name: "React", level: 90 },
+      { name: "Node.js", level: 88 },
+      { name: "MongoDB", level: 85 },
+      { name: "Express.js", level: 87 },
+      { name: "Flask", level: 84 },
+      { name: "FastAPI", level: 78 },
+      { name: "Tailwind CSS", level: 88 },
+      { name: "Git/GitHub", level: 90 },
+      { name: "Postman", level: 85 },
+      { name: "Figma", level: 72 },
+      { name: "JWT Auth", level: 85 },
+    ]
+  },
+  {
+    category: "AI & Machine Learning",
+    items: [
+      { name: "TensorFlow", level: 82 },
+      { name: "PyTorch", level: 78 },
+      { name: "Scikit-learn", level: 85 },
+      { name: "Hugging Face", level: 80 },
+      { name: "NumPy & Pandas", level: 88 },
+      { name: "CNN & NLP", level: 80 },
+      { name: "TF-IDF", level: 82 },
+    ]
+  }
 ];
+
+function getSkillIcon(name) {
+  switch (name.toLowerCase()) {
+    case "javascript":
+      return (
+        <svg width="16" height="16" viewBox="0 0 24 24" fill="#F7DF1E" style={{ flexShrink: 0 }}>
+          <path d="M3 3h18v18H3V3zm16.025 14.288c0-1.125-.563-1.875-1.875-2.25l-.75-.225c-.75-.188-.938-.375-.938-.75 0-.337.262-.562.75-.562.488 0 .75.187.9.562h1.763c-.15-.937-.788-1.687-2.138-1.687-1.312 0-2.25.75-2.25 1.875 0 1.05.563 1.687 1.725 2.062l.75.225c.787.225.938.45.938.788 0 .375-.338.6-.863.6-.6 0-.9-.338-1.05-.788H13.5c.188 1.125.975 1.725 2.363 1.725 1.462 0 2.438-.638 2.438-1.875zm-6.188-1.35V11.25H11.1v3.413c0 .825-.3.975-.825.975-.413 0-.675-.15-.75-.45H7.763c.075.975.75 1.65 2.212 1.65 1.8 0 2.85-.75 2.85-2.925z" />
+        </svg>
+      );
+    case "java":
+      return (
+        <svg width="16" height="16" viewBox="0 0 24 24" fill="#EA2D42" style={{ flexShrink: 0 }}>
+          <path d="M2 18.5c0 1.93 4.48 3.5 10 3.5s10-1.57 10-3.5-4.48-3.5-10-3.5-10 1.57-10 3.5zm10-1.5c4.42 0 8 1.07 8 2.4s-3.58 2.4-8 2.4-8-1.07-8-2.4 3.58-2.4 8-2.4zm-6.5-6.5c0 .83.67 1.5 1.5 1.5h10c.83 0 1.5-.67 1.5-1.5V6.5c0-.83-.67-1.5-1.5-1.5H7c-.83 0-1.5.67-1.5 1.5v4zm1.5-3.5h10v4H7v-4z" />
+        </svg>
+      );
+    case "python":
+      return (
+        <svg width="16" height="16" viewBox="0 0 24 24" fill="#3776AB" style={{ flexShrink: 0 }}>
+          <path d="M11.999 0C5.39 0 5.613 2.866 5.613 2.866l.006 2.753h5.534v.784H3.454S0 6.012 0 12.383c0 6.37 3.064 6.136 3.064 6.136h1.834v-2.583s-.05-3.084 3.033-3.084h5.212s2.852-.08 2.852-2.784V4.966c.002 0 .423-4.966-4.064-4.966zm-3.36 1.761a.916.916 0 1 1 0 1.832.916.916 0 0 1 0-1.832zm8.307 3.849v2.583s.05 3.083-3.033 3.083H8.701s-2.852.08-2.852 2.784v5.068c0 2.704 4.545 2.873 4.545 2.873h4.432s3.684.342 3.684-6.03c0-6.372-3.064-6.136-3.064-6.136h-1.834zm-2.185 14.86a.916.916 0 1 1 0 1.832.916.916 0 0 1 0-1.832z" />
+        </svg>
+      );
+    case "sql":
+      return (
+        <svg width="16" height="16" viewBox="0 0 24 24" fill="#003B57" style={{ flexShrink: 0 }}>
+          <path d="M12 2C6.48 2 2 4.02 2 6.5v11c0 2.48 4.48 4.5 10 4.5s10-2.02 10-4.5v-11C22 4.02 17.52 2 12 2zm0 2c4.82 0 8 1.58 8 2.5S16.82 9 12 9s-8-1.58-8-2.5S7.18 4 12 4zm8 13.5c0 .92-3.18 2.5-8 2.5s-8-1.58-8-2.5v-3.64c1.89.93 4.8 1.48 8 1.48s6.11-.55 8-1.48v3.64zm0-5c0 .92-3.18 2.5-8 2.5s-8-1.58-8-2.5V9.36c1.89.93 4.8 1.48 8 1.48s6.11-.55 8-1.48v3.64z" />
+        </svg>
+      );
+    case "react":
+    case "react.js":
+      return (
+        <svg width="16" height="16" viewBox="0 0 24 24" fill="#61DAFB" style={{ flexShrink: 0 }}>
+          <path d="M24 10.935c0 3.017-4.8 5.768-12 5.768-7.2 0-12-2.751-12-5.768 0-3.017 4.8-5.768 12-5.768 7.2 0 12 2.751 12 5.768zm-12-7.468c-7.2 0-12 2.751-12 5.768 0 3.017 4.8 5.768 12 5.768 7.2 0 12-2.751 12-5.768 0-3.017-4.8-5.768-12-5.768zm0 14.936c-7.2 0-12 2.751-12 5.768 0 3.017 4.8 5.768 12 5.768 7.2 0 12-2.751 12-5.768 0-3.017-4.8-5.768-12-5.768zm0-10.468a3 3 0 1 0 0 6 3 3 0 0 0 0-6z" />
+        </svg>
+      );
+    case "node.js":
+    case "node":
+      return (
+        <svg width="16" height="16" viewBox="0 0 24 24" fill="#339933" style={{ flexShrink: 0 }}>
+          <path d="M12 2L2 7.8v11.6L12 22l10-5.8V7.8L12 2zm-1 16.5l-6-3.5v-6.9l6 3.5v6.9zm1-8.2l-6-3.5L12 4.6l6 3.5-6 3.7zm7 4.7l-6 3.5v-6.9l6-3.5v6.9z" />
+        </svg>
+      );
+    case "mongodb":
+      return (
+        <svg width="16" height="16" viewBox="0 0 24 24" fill="#47A248" style={{ flexShrink: 0 }}>
+          <path d="M12 .5c-.24 0-.48.08-.66.24C9.5 2.1 7.2 5.6 7.2 9.2c0 3.8 2 5.7 4.8 7.6v5.7c0 .8.6 1.5 1.5 1.5s1.5-.7 1.5-1.5v-5.7c2.8-1.9 4.8-3.8 4.8-7.6 0-3.6-2.3-7.1-4.14-8.46C12.48.58 12.24.5 12 .5z" />
+        </svg>
+      );
+    case "express.js":
+    case "express":
+      return (
+        <span style={{ fontSize: "0.75rem", fontWeight: 800, color: "#8892A4", fontFamily: "'JetBrains Mono', monospace", flexShrink: 0 }}>ex</span>
+      );
+    case "flask":
+      return (
+        <svg width="16" height="16" viewBox="0 0 24 24" fill="#8892A4" style={{ flexShrink: 0 }}>
+          <path d="M19 3H5c-1.1 0-2 .9-2 2v14c0 1.1.9 2 2 2h14c1.1 0 2-.9 2-2V5c0-1.1-.9-2-2-2zm-7 15c-2.76 0-5-2.24-5-5h2c0 1.66 1.34 3 3 3s3-1.34 3-3h2c0 2.76-2.24 5-5 5z" />
+        </svg>
+      );
+    case "fastapi":
+      return (
+        <svg width="16" height="16" viewBox="0 0 24 24" fill="#009688" style={{ flexShrink: 0 }}>
+          <path d="M19 3H5c-1.1 0-2 .9-2 2v14c0 1.1.9 2 2 2h14c1.1 0 2-.9 2-2V5c0-1.1-.9-2-2-2zm-4 8h-2v6h-2v-6H9V9h6v2z" />
+        </svg>
+      );
+    case "tailwind css":
+    case "tailwind":
+      return (
+        <svg width="16" height="16" viewBox="0 0 24 24" fill="#06B6D4" style={{ flexShrink: 0 }}>
+          <path d="M12 6c-3.18 0-5.18 1.6-6 4.8 1.2-1.6 2.6-2.2 4.2-1.8.92.23 1.57.9 2.3 1.65 1.17 1.2 2.53 2.55 5.5 2.55 3.18 0 5.18-1.6 6-4.8-1.2 1.6-2.6 2.2-4.2 1.8-.92-.23-1.57-.9-2.3-1.65C16.33 7.35 14.97 6 12 6zm-6 6c-3.18 0-5.18 1.6-6 4.8 1.2-1.6 2.6-2.2 4.2-1.8.92.23 1.57.9 2.3 1.65 1.17 1.2 2.53 2.55 5.5 2.55 3.18 0 5.18-1.6 6-4.8-1.2 1.6-2.6 2.2-4.2 1.8-.92-.23-1.57-.9-2.3-1.65C10.33 13.35 8.97 12 6 12z" />
+        </svg>
+      );
+    case "git/github":
+    case "git":
+    case "github":
+      return (
+        <svg width="16" height="16" viewBox="0 0 24 24" fill="#F05032" style={{ flexShrink: 0 }}>
+          <path d="M23.2 11L13 .8c-.4-.4-1-.4-1.4 0L10 2.4l3 3c.3-.1.6-.1.9.1.5.5.5 1.2 0 1.7-.5.5-1.2.5-1.7 0-.2-.2-.3-.5-.3-.9L9.3 3.7l-2.4 2.4c-.1.3-.1.6.1.9.5.5.5 1.2 0 1.7-.5.5-1.2.5-1.7 0-.5-.5-.5-1.2 0-1.7.2-.2.5-.3.9-.3L3.7 4.3.8 7.2c-.4.4-.4 1 0 1.4l10.2 10.2c.4.4 1 .4 1.4 0l10.8-10.8c.4-.4.4-1 0-1.4z" />
+        </svg>
+      );
+    case "postman":
+      return (
+        <svg width="16" height="16" viewBox="0 0 24 24" fill="#FF6C37" style={{ flexShrink: 0 }}>
+          <path d="M12 2C6.48 2 2 6.48 2 12s4.48 10 10 10 10-4.48 10-10S17.52 2 12 2zm1 15h-2v-2h2v2zm0-4h-2V7h2v6z" />
+        </svg>
+      );
+    case "figma":
+      return (
+        <svg width="16" height="16" viewBox="0 0 24 24" fill="#F24E1E" style={{ flexShrink: 0 }}>
+          <path d="M8.5 18c1.9 0 3.5-1.6 3.5-3.5V11H8.5C6.6 11 5 12.6 5 14.5S6.6 18 8.5 18zm0-14C6.6 4 5 5.6 5 7.5S6.6 11 8.5 11H12V7.5C12 5.6 10.4 4 8.5 4zm7 7c1.9 0 3.5-1.6 3.5-3.5S17.4 4 15.5 4 12 5.6 12 7.5V11h3.5zm0 3.5c0-1.9-1.6-3.5-3.5-3.5H12v3.5c0 1.9 1.6 3.5 3.5 3.5s3.5-1.6 3.5-3.5z" />
+        </svg>
+      );
+    case "jwt auth":
+      return (
+        <svg width="16" height="16" viewBox="0 0 24 24" fill="#D2143A" style={{ flexShrink: 0 }}>
+          <path d="M18 8h-1V6c0-2.76-2.24-5-5-5S7 3.24 7 6v2H6c-1.1 0-2 .9-2 2v10c0 1.1.9 2 2 2h12c1.1 0 2-.9 2-2V10c0-1.1-.9-2-2-2zm-6 9c-1.1 0-2-.9-2-2s.9-2 2-2 2 .9 2 2-.9 2-2 2zm3.1-9H8.9V6c0-1.71 1.39-3.1 3.1-3.1 1.71 0 3.1 1.39 3.1 3.1v2z" />
+        </svg>
+      );
+    case "tensorflow":
+      return (
+        <svg width="16" height="16" viewBox="0 0 24 24" fill="#FF6F00" style={{ flexShrink: 0 }}>
+          <path d="M12 2L2 7l10 5 10-5-10-5zM2 17l10 5 10-5M2 12l10 5 10-5" />
+        </svg>
+      );
+    case "pytorch":
+      return (
+        <svg width="16" height="16" viewBox="0 0 24 24" fill="#EE4C2C" style={{ flexShrink: 0 }}>
+          <path d="M12 2L2 22h20L12 2z" />
+        </svg>
+      );
+    default:
+      return (
+        <span style={{ display: "inline-block", width: 8, height: 8, borderRadius: "50%", background: "#00D4FF", flexShrink: 0 }} />
+      );
+  }
+}
 
 const PROJECTS = [
   {
@@ -185,7 +331,7 @@ export default function Portfolio() {
 
       {/* ABOUT */}
       <section id="about" style={styles.section}>
-        <div style={styles.sectionLabel}>// 01 — about</div>
+        <div style={styles.sectionLabel}>01 — about</div>
         <h2 style={styles.sectionTitle}>Who I Am</h2>
         <div style={styles.aboutGrid}>
           <div>
@@ -219,15 +365,26 @@ export default function Portfolio() {
 
       {/* SKILLS */}
       <section id="skills" style={styles.section}>
-        <div style={styles.sectionLabel}>// 02 — skills</div>
+        <div style={styles.sectionLabel}>02 — skills</div>
         <h2 style={styles.sectionTitle}>Tech Stack</h2>
         <div style={styles.skillsGrid}>
-          {SKILLS.map((g) => (
-            <div key={g.cat} style={styles.skillGroup}>
-              <h4 style={styles.skillCat}>{g.cat}</h4>
-              <div style={styles.skillTags}>
-                {g.tags.map((t) => (
-                  <span key={t} style={styles.skillTag}>{t}</span>
+          {SKILLS_DATA.map((g) => (
+            <div key={g.category} style={styles.skillGroup}>
+              <h4 style={styles.skillCat}>{g.category}</h4>
+              <div style={styles.skillItems}>
+                {g.items.map((item) => (
+                  <div key={item.name} style={styles.skillItem}>
+                    <div style={styles.skillInfo}>
+                      <span style={styles.skillName}>
+                        {getSkillIcon(item.name)}
+                        {item.name}
+                      </span>
+                      <span style={styles.skillPercent}>{item.level}%</span>
+                    </div>
+                    <div style={styles.progressBarBg}>
+                      <div style={styles.progressBarFill(item.level)} />
+                    </div>
+                  </div>
                 ))}
               </div>
             </div>
@@ -239,7 +396,7 @@ export default function Portfolio() {
 
       {/* PROJECTS */}
       <section id="projects" style={styles.section}>
-        <div style={styles.sectionLabel}>// 03 — projects</div>
+        <div style={styles.sectionLabel}>03 — projects</div>
         <h2 style={styles.sectionTitle}>Featured Work</h2>
         <div style={styles.projectsGrid}>
           {PROJECTS.map((p) => (
@@ -252,7 +409,7 @@ export default function Portfolio() {
 
       {/* CONTACT */}
       <section id="contact" style={styles.section}>
-        <div style={styles.sectionLabel}>// 04 — contact</div>
+        <div style={styles.sectionLabel}>04 — contact</div>
         <h2 style={styles.sectionTitle}>Let's Connect</h2>
         <div style={styles.contactBox}>
           <h3 style={styles.contactTitle}>Open to opportunities</h3>
@@ -553,33 +710,67 @@ const styles = {
   statLabel: { color: "#8892A4", fontSize: "0.8rem" },
   skillsGrid: {
     display: "grid",
-    gridTemplateColumns: "repeat(auto-fit, minmax(200px, 1fr))",
-    gap: "1.5rem",
+    gridTemplateColumns: "repeat(auto-fit, minmax(300px, 1fr))",
+    gap: "2.5rem",
+    alignItems: "start",
   },
   skillGroup: {
-    background: "rgba(13,21,38,0.8)",
-    border: "1px solid rgba(0,212,255,0.15)",
-    borderRadius: 12,
-    padding: "1.5rem",
+    background: "rgba(13,21,38,0.6)",
+    border: "1px solid rgba(0,212,255,0.12)",
+    borderRadius: 16,
+    padding: "2rem",
+    backdropFilter: "blur(8px)",
   },
   skillCat: {
-    fontSize: "0.85rem",
-    fontWeight: 600,
-    color: "#00D4FF",
-    letterSpacing: "0.05em",
-    marginBottom: "1rem",
-    textTransform: "uppercase",
-  },
-  skillTags: { display: "flex", flexWrap: "wrap", gap: "0.5rem" },
-  skillTag: {
-    background: "rgba(0,212,255,0.08)",
-    border: "1px solid rgba(0,212,255,0.2)",
+    fontSize: "1.25rem",
+    fontWeight: 700,
     color: "#F0F4FF",
-    fontSize: "0.78rem",
-    padding: "0.3rem 0.7rem",
-    borderRadius: 4,
+    marginBottom: "2rem",
+    borderBottom: "1px solid rgba(240,244,255,0.1)",
+    paddingBottom: "0.75rem",
+  },
+  skillItems: {
+    display: "flex",
+    flexDirection: "column",
+    gap: "1.5rem",
+  },
+  skillItem: {
+    display: "flex",
+    flexDirection: "column",
+    gap: "0.5rem",
+  },
+  skillInfo: {
+    display: "flex",
+    justifyContent: "space-between",
+    alignItems: "center",
+  },
+  skillName: {
+    fontSize: "0.95rem",
+    fontWeight: 500,
+    color: "#D0D6E2",
+    display: "flex",
+    alignItems: "center",
+    gap: "0.75rem",
+  },
+  skillPercent: {
+    fontSize: "0.85rem",
+    color: "#8892A4",
     fontFamily: "'JetBrains Mono', monospace",
   },
+  progressBarBg: {
+    width: "100%",
+    height: 6,
+    background: "rgba(240,244,255,0.05)",
+    borderRadius: 3,
+    overflow: "hidden",
+  },
+  progressBarFill: (level) => ({
+    height: "100%",
+    width: `${level}%`,
+    background: "linear-gradient(90deg, #00D4FF, #7B61FF)",
+    borderRadius: 3,
+    transition: "width 1s ease-out",
+  }),
   projectsGrid: {
     display: "grid",
     gridTemplateColumns: "repeat(auto-fit, minmax(300px, 1fr))",
